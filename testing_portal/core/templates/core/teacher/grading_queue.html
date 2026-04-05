@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Grading Queue — Teacher Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- Nav -->
+  <nav class="bg-blue-700 text-white px-6 py-4 flex items-center
+              justify-between shadow-md">
+    <div class="flex items-center gap-3">
+      <a href="{% url 'teacher_dashboard' %}"
+         class="text-blue-200 hover:text-white text-sm">← Dashboard</a>
+      <span class="text-blue-400">|</span>
+      <h1 class="font-bold">✏️ Essay Grading Queue</h1>
+    </div>
+    <span class="bg-yellow-400 text-yellow-900 font-bold
+                 px-3 py-1 rounded-full text-sm">
+      {{ total_pending }} pending
+    </span>
+  </nav>
+
+  <div class="max-w-4xl mx-auto px-6 py-8">
+
+    {% if messages %}
+      {% for message in messages %}
+      <div class="mb-4 px-4 py-3 rounded-lg text-sm font-medium
+        {% if message.tags == 'success' %}
+          bg-green-100 text-green-800 border border-green-300
+        {% else %}
+          bg-red-100 text-red-800 border border-red-300
+        {% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    {% endif %}
+
+    {% if pending_answers %}
+
+      <!-- Queue Table -->
+      <div class="bg-white rounded-2xl shadow overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100 flex
+                    items-center justify-between">
+          <h2 class="font-bold text-gray-700">
+            Essays awaiting your review
+          </h2>
+          <p class="text-sm text-gray-400">
+            Click any row to start grading
+          </p>
+        </div>
+
+        <ul class="divide-y divide-gray-100">
+          {% for answer in pending_answers %}
+          <li>
+            <a href="{% url 'grade_answer' answer.id %}"
+               class="flex items-center justify-between px-6 py-4
+                      hover:bg-blue-50 transition group">
+
+              <!-- Left: Student Info -->
+              <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded-full bg-blue-100
+                            text-blue-700 font-bold flex items-center
+                            justify-center text-sm flex-shrink-0">
+                  {{ answer.result.student.full_name|first }}
+                </div>
+                <div>
+                  <p class="font-semibold text-gray-800 group-hover:text-blue-700">
+                    {{ answer.result.student.full_name }}
+                  </p>
+                  <p class="text-sm text-gray-500">
+                    Roll: {{ answer.result.student.roll_number }} ·
+                    Grade {{ answer.result.student.grade }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Middle: Exam & Question -->
+              <div class="hidden md:block text-center">
+                <p class="font-medium text-gray-700">
+                  {{ answer.result.exam.title }}
+                </p>
+                <p class="text-sm text-gray-400 truncate max-w-xs">
+                  {{ answer.question.text|truncatechars:50 }}
+                </p>
+              </div>
+
+              <!-- Right: Marks + Arrow -->
+              <div class="flex items-center gap-4">
+                <div class="text-right">
+                  <p class="text-sm font-bold text-gray-700">
+                    out of {{ answer.question.max_marks }}
+                  </p>
+                  <p class="text-xs text-yellow-600 font-medium">
+                    ⏳ Pending
+                  </p>
+                </div>
+                <span class="text-gray-300 group-hover:text-blue-500
+                             text-xl transition">→</span>
+              </div>
+
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+    {% else %}
+
+      <!-- Empty State -->
+      <div class="bg-white rounded-2xl shadow p-16 text-center">
+        <div class="text-6xl mb-4">🎉</div>
+        <h2 class="text-2xl font-bold text-gray-700 mb-2">
+          All caught up!
+        </h2>
+        <p class="text-gray-400 mb-6">
+          There are no essays waiting for review right now.
+        </p>
+        <a href="{% url 'teacher_dashboard' %}"
+           class="bg-blue-600 text-white px-6 py-3 rounded-xl
+                  font-semibold hover:bg-blue-500 transition">
+          ← Back to Dashboard
+        </a>
+      </div>
+
+    {% endif %}
+
+  </div>
+</body>
+</html>
