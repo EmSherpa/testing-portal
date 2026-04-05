@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Submitted — Testing Portal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: #f0f4f8;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      padding: 24px;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.10);
+      padding: 48px 40px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+    }
+    .icon { font-size: 56px; margin-bottom: 16px; }
+    h1 { font-size: 1.5rem; color: #1a202c; margin-bottom: 10px; }
+    p  { color: #718096; line-height: 1.6; margin-bottom: 10px; }
+    .name { font-weight: 600; color: #2d3748; }
+    a {
+      display: inline-block;
+      margin-top: 24px;
+      padding: 12px 32px;
+      background: #4299e1;
+      color: white;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a:hover { background: #3182ce; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">✅</div>
+    <h1>Exam Submitted!</h1>
+    <p>Well done, <span class="name">{{ student.full_name }}</span>.</p>
+    <p>Your answers for <strong>{{ exam.title }}</strong> have been received and are being reviewed by your teacher.</p>
+    <p>Your result will be shared with you in class.</p>
+    <a href="{% url 'student_login' %}">← Back to Login</a>
+  </div>
+</body>
+</html>

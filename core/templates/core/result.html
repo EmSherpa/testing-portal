@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Result — Testing Portal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #f0f4f8;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 32px 16px 60px;
+    }
+
+    .container { max-width: 740px; margin: 0 auto; }
+
+    /* ── Score Card ─────────────────────────────────────────── */
+    .score-card {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      padding: 36px 32px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .score-circle {
+      width: 130px; height: 130px;
+      border-radius: 50%;
+      background: #ebf8ff;
+      border: 5px solid #4299e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .score-circle .num   {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #2b6cb0;
+      line-height: 1;
+    }
+    .score-circle .label {
+      font-size: 0.78rem;
+      color: #718096;
+      margin-top: 4px;
+    }
+
+    h1 { font-size: 1.5rem; color: #1a202c; margin-bottom: 6px; }
+    .subtitle { color: #718096; font-size: 0.95rem; margin-bottom: 24px; }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .stat-box .stat-val {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #2d3748;
+    }
+    .stat-box .stat-key {
+      font-size: 0.8rem;
+      color: #718096;
+      margin-top: 2px;
+    }
+
+    /* ── Notice Banners ─────────────────────────────────────── */
+    .notice {
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .notice-pending {
+      background: #fffbeb;
+      border: 1px solid #f6ad55;
+      color: #92400e;
+    }
+    .notice-cheat {
+      background: #fff5f5;
+      border: 1px solid #fc8181;
+      color: #c53030;
+    }
+
+    /* ── Answer Breakdown ───────────────────────────────────── */
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #4a5568;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+    }
+
+    .answer-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      border-left: 4px solid #e2e8f0;
+    }
+    .answer-card.correct  { border-left-color: #48bb78; }
+    .answer-card.partial  { border-left-color: #ed8936; }
+    .answer-card.wrong    { border-left-color: #fc8181; }
+    .answer-card.pending  { border-left-color: #a0aec0; }
+
+    .ans-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ans-q-num { font-size: 0.78rem; font-weight: 700;
+                 text-transform: uppercase; color: #4299e1; }
+    .ans-badge { font-size: 0.75rem; padding: 3px 10px;
+                 border-radius: 20px; background: #ebf8ff; color: #2b6cb0; }
+    .ans-marks { font-weight: 700; font-size: 0.95rem; }
+    .marks-full { color: #2f855a; }
+    .marks-zero { color: #c53030; }
+    .marks-pending { color: #92400e; }
+
+    .ans-question {
+      font-weight: 600;
+      color: #1a202c;
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+
+    .ans-given {
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      color: #4a5568;
+      margin-bottom: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .ans-feedback {
+      background: #f0fff4;
+      border: 1px solid #9ae6b4;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: #276749;
+      line-height: 1.5;
+    }
+    .ans-feedback.wrong-fb {
+      background: #fff5f5;
+      border-color: #feb2b2;
+      color: #9b2c2c;
+    }
+    .ans-feedback.pending-fb {
+      background: #fffbeb;
+      border-color: #fbd38d;
+      color: #92400e;
+    }
+
+    /* ── Back Button ────────────────────────────────────────── */
+    .back-btn {
+      display: inline-block;
+      margin-top: 28px;
+      padding: 12px 32px;
+      background: #4299e1;
+      color: white;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .back-btn:hover { background: #3182ce; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ── Score Summary ──────────────────────────────────────── -->
+  <div class="score-card">
+    <div class="score-circle">
+      <span class="num">{{ result.score }}</span>
+      <span class="label">out of {{ total }}</span>
+    </div>
+    <h1>Exam Submitted!</h1>
+    <p class="subtitle">
+      {{ student.full_name }} — Grade {{ student.grade }}
+      — {{ exam.title }}
+    </p>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-val">{{ result.score }} / {{ total }}</div>
+        <div class="stat-key">Score (auto-graded)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">{{ percentage }}%</div>
+        <div class="stat-key">Percentage</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">{{ result.submitted_at|date:"d M Y" }}</div>
+        <div class="stat-key">{{ result.submitted_at|date:"h:i A" }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Pending LAQ Notice ─────────────────────────────────── -->
+  {% if has_pending_laq %}
+  <div class="notice notice-pending">
+    📝 <strong>Your score is not final yet.</strong>
+    This exam contains one or more essay questions that require
+    your teacher to review and mark manually.
+    Your teacher will update your final score after reviewing.
+  </div>
+  {% endif %}
+
+  <!-- ── Cheat Warning ──────────────────────────────────────── -->
+  {% if result.cheat_flags > 0 %}
+  <div class="notice notice-cheat">
+    ⚠️ <strong>{{ result.cheat_flags }} tab switch(es)</strong>
+    were recorded during your exam.
+  </div>
+  {% endif %}
+
+  <!-- ── Per-Question Breakdown ────────────────────────────── -->
+  <div class="section-title">📋 Answer Breakdown</div>
+
+  {% for ans in answers %}
+
+    {% if ans.needs_manual_grading %}
+      {% with card_class="pending" marks_class="marks-pending" fb_class="pending-fb" %}
+      <div class="answer-card {{ card_class }}">
+        <div class="ans-meta">
+          <span class="ans-q-num">Question {{ forloop.counter }}</span>
+          <span class="ans-badge">
+            {{ ans.question.get_question_type_display }}
+          </span>
+          <span class="ans-marks {{ marks_class }}">
+            Pending / {{ ans.question.max_marks }}
+          </span>
+        </div>
+        <div class="ans-question">{{ ans.question.text }}</div>
+        <div class="ans-given">
+          <em>Your answer:</em><br/>
+          {% if ans.answer_text %}
+            {{ ans.answer_text }}
+          {% else %}
+            <span style="color:#a0aec0">No answer provided</span>
+          {% endif %}
+        </div>
+        {% if show_feedback %}
+        <div class="ans-feedback {{ fb_class }}">
+          ⏳ {{ ans.grading_feedback }}
+        </div>
+        {% endif %}
+      </div>
+      {% endwith %}
+
+    {% else %}
+
+      {% if ans.awarded_marks == ans.question.max_marks %}
+        {% with card_class="correct" marks_class="marks-full" fb_class="" %}
+        <div class="answer-card {{ card_class }}">
+          <div class="ans-meta">
+            <span class="ans-q-num">Question {{ forloop.counter }}</span>
+            <span class="ans-badge">
+              {{ ans.question.get_question_type_display }}
+            </span>
+            <span class="ans-marks {{ marks_class }}">
+              {{ ans.awarded_marks }} / {{ ans.question.max_marks }}
+            </span>
+          </div>
+          <div class="ans-question">{{ ans.question.text }}</div>
+          <div class="ans-given">
+            <em>Your answer:</em><br/>
+            {% if ans.answer_text %}
+              {{ ans.answer_text }}
+            {% else %}
+              <span style="color:#a0aec0">No answer provided</span>
+            {% endif %}
+          </div>
+          {% if show_feedback %}
+          <div class="ans-feedback">
+            ✅ {{ ans.grading_feedback }}
+          </div>
+          {% endif %}
+        </div>
+        {% endwith %}
+      {% else %}
+        {% with card_class="wrong" marks_class="marks-zero" fb_class="wrong-fb" %}
+        <div class="answer-card {{ card_class }}">
+          <div class="ans-meta">
+            <span class="ans-q-num">Question {{ forloop.counter }}</span>
+            <span class="ans-badge">
+              {{ ans.question.get_question_type_display }}
+            </span>
+            <span class="ans-marks {{ marks_class }}">
+              {{ ans.awarded_marks }} / {{ ans.question.max_marks }}
+            </span>
+          </div>
+          <div class="ans-question">{{ ans.question.text }}</div>
+          <div class="ans-given">
+            <em>Your answer:</em><br/>
+            {% if ans.answer_text %}
+              {{ ans.answer_text }}
+            {% else %}
+              <span style="color:#a0aec0">No answer provided</span>
+            {% endif %}
+          </div>
+          {% if show_feedback %}
+          <div class="ans-feedback {{ fb_class }}">
+            ❌ {{ ans.grading_feedback }}
+          </div>
+          {% endif %}
+        </div>
+        {% endwith %}
+      {% endif %}
+
+    {% endif %}
+
+  {% endfor %}
+
+  <div style="text-align:center;">
+    <a href="{% url 'student_login' %}" class="back-btn">
+      ← Back to Login
+    </a>
+  </div>
+
+</div>
+</body>
+</html>
