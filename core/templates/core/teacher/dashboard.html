@@ -107,21 +107,24 @@
                   flex-shrink-0 border-2 border-brand-200">
         {{ request.user.username|first|upper }}
       </div>
-      <a href="/admin/logout/"
-         class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5
-                rounded-lg text-xs font-medium text-gray-400
-                border border-gray-200 hover:bg-gray-50
-                hover:text-gray-600 transition duration-150">
-        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
-             stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round"
-                d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25
-                   2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5
-                   21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3
-                   3m0 0l3 3m-3-3h12.75"/>
-        </svg>
-        Log out
-      </a>
+      <form action="/admin/logout/" method="POST" class="inline m-0 p-0">
+        {% csrf_token %}
+        <button type="submit"
+                class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5
+                      rounded-lg text-xs font-medium text-gray-400
+                      border border-gray-200 hover:bg-gray-50
+                      hover:text-gray-600 transition duration-150 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
+              stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25
+                    2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5
+                    21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3
+                    3m0 0l3 3m-3-3h12.75"/>
+          </svg>
+          Log out
+        </button>
+      </form>
     </div>
 
   </div>
