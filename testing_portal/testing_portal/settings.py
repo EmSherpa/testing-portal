@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-!i&msxq3as@t!b^pn*0wl9q)luh10d%8pnkbt0s$io&bml9%5x
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ['mingmasherpa.pythonanywhere.com', '127.0.0.1']
+ALLOWED_HOSTS = ['iwschool.pythonanywhere.com', '127.0.0.1']
 
 
 # Application definition
@@ -120,4 +120,4 @@ STATIC_URL  = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 # ── Security settings for production ─────────────────────────
-CSRF_TRUSTED_ORIGINS = ['https://mingmasherpa.pythonanywhere.com']
+CSRF_TRUSTED_ORIGINS = ['https://iwschool.pythonanywhere.com']

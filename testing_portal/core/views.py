@@ -183,10 +183,7 @@ def submit_exam(request):
                 needs_manual_grading = bool(needs_manual),
             )
 
-            total_awarded += awarded_marks
-
-            if needs_manual:
-                has_pending_laq = True
+   
 
             # ── Accumulate score ──────────────────────────────────
             total_awarded += awarded_marks

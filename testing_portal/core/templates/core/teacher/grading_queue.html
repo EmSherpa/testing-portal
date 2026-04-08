@@ -1,132 +1,337 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Grading Queue — Teacher Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui'],
+          },
+          colors: {
+            brand: {
+              50:  '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 </head>
-<body class="bg-gray-100 min-h-screen">
 
-  <!-- Nav -->
-  <nav class="bg-blue-700 text-white px-6 py-4 flex items-center
-              justify-between shadow-md">
+<body class="h-full bg-gray-50 font-sans antialiased">
+
+<!-- ══════════════════════════════════════════════════════════════
+     TOP NAVIGATION
+══════════════════════════════════════════════════════════════ -->
+<header class="bg-white border-b border-gray-100 sticky top-0 z-30">
+  <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+
+    <!-- Logo + Title -->
     <div class="flex items-center gap-3">
-      <a href="{% url 'teacher_dashboard' %}"
-         class="text-blue-200 hover:text-white text-sm">← Dashboard</a>
-      <span class="text-blue-400">|</span>
-      <h1 class="font-bold">✏️ Essay Grading Queue</h1>
+      <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center
+                  justify-center shadow-sm">
+        <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24"
+             stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 6.042A8.967 8.967 0 006 3.75c-1.052
+                   0-2.062.18-3 .512v14.25A8.987 8.987 0 016
+                   18c2.305 0 4.408.867 6 2.292m0-14.25a8.966
+                   8.966 0 016-2.292c1.052 0 2.062.18 3
+                   .512v14.25A8.987 8.987 0 0018
+                   18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/>
+        </svg>
+      </div>
+      <div>
+        <p class="text-sm font-700 text-slate-900 leading-none font-bold">
+          Teacher Portal
+        </p>
+        <p class="text-xs text-gray-400 leading-none mt-0.5">
+          Imperial World School
+        </p>
+      </div>
     </div>
-    <span class="bg-yellow-400 text-yellow-900 font-bold
-                 px-3 py-1 rounded-full text-sm">
-      {{ total_pending }} pending
-    </span>
-  </nav>
 
-  <div class="max-w-4xl mx-auto px-6 py-8">
+    <!-- Nav Links -->
+    <nav class="hidden md:flex items-center gap-1">
+      <a href="{% url 'teacher_dashboard' %}"
+         class="px-3 py-2 rounded-lg text-sm font-medium
+                text-brand-600 bg-brand-50 transition duration-150">
+        Dashboard
+      </a>
+      <a href="{% url 'grading_queue' %}"
+         class="px-3 py-2 rounded-lg text-sm font-medium
+                text-gray-500 hover:text-slate-900 hover:bg-gray-50
+                transition duration-150">
+        Grading Queue
+      </a>
+      <a href="/admin/"
+         class="px-3 py-2 rounded-lg text-sm font-medium
+                text-gray-500 hover:text-slate-900 hover:bg-gray-50
+                transition duration-150">
+        Admin
+      </a>
+    </nav>
 
-    {% if messages %}
+    <!-- User Info -->
+    <div class="flex items-center gap-3">
+      <div class="hidden sm:block text-right">
+        <p class="text-sm font-semibold text-slate-800 leading-none">
+          {{ request.user.get_full_name|default:request.user.username }}
+        </p>
+        <p class="text-xs text-gray-400 leading-none mt-0.5">
+          Teacher
+        </p>
+      </div>
+      <div class="w-9 h-9 rounded-full bg-brand-100 text-brand-700
+                  font-bold text-sm flex items-center justify-center
+                  flex-shrink-0">
+        {{ request.user.username|first|upper }}
+      </div>
+      <a href="/admin/logout/"
+         class="hidden sm:inline-flex items-center gap-1.5 text-sm
+                text-gray-400 hover:text-gray-600 transition duration-150">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+             stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25
+                   2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5
+                   21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3
+                   3m0 0l3 3m-3-3h12.75"/>
+        </svg>
+        Log out
+      </a>
+    </div>
+
+  </div>
+</header>
+
+
+<!-- ══════════════════════════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════════════════════════ -->
+<main class="max-w-7xl mx-auto px-6 py-10">
+
+  <!-- Flash Messages -->
+  {% if messages %}
+    <div class="mb-6 space-y-2">
       {% for message in messages %}
-      <div class="mb-4 px-4 py-3 rounded-lg text-sm font-medium
+      <div class="flex items-center gap-3 px-4 py-3 rounded-xl text-sm
         {% if message.tags == 'success' %}
-          bg-green-100 text-green-800 border border-green-300
+          bg-emerald-50 text-emerald-800 border border-emerald-200
         {% else %}
-          bg-red-100 text-red-800 border border-red-300
+          bg-red-50 text-red-800 border border-red-200
         {% endif %}">
+        {% if message.tags == 'success' %}
+          <svg class="w-4 h-4 flex-shrink-0 text-emerald-500"
+               fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0
+               100 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483
+               4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75
+               0 001.137-.089l4-5.5z" clip-rule="evenodd"/>
+          </svg>
+        {% endif %}
         {{ message }}
       </div>
       {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Page Header -->
+  <div class="mb-8 flex items-start justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 tracking-tight">
+        Pending Grading
+      </h1>
+      <p class="mt-1 text-sm text-gray-500">
+        Long essay answers that require your review before results are finalised.
+      </p>
+    </div>
+
+    {% if total_pending > 0 %}
+    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full
+                 text-sm font-semibold bg-amber-50 text-amber-700
+                 border border-amber-200">
+      <span class="w-2 h-2 bg-amber-400 rounded-full animate-pulse"></span>
+      {{ total_pending }} awaiting review
+    </span>
     {% endif %}
+  </div>
 
-    {% if pending_answers %}
 
-      <!-- Queue Table -->
-      <div class="bg-white rounded-2xl shadow overflow-hidden">
-        <div class="px-6 py-4 border-b border-gray-100 flex
-                    items-center justify-between">
-          <h2 class="font-bold text-gray-700">
-            Essays awaiting your review
-          </h2>
-          <p class="text-sm text-gray-400">
-            Click any row to start grading
-          </p>
-        </div>
+  <!-- ── EMPTY STATE ─────────────────────────────────────────── -->
+  {% if not pending_answers %}
 
-        <ul class="divide-y divide-gray-100">
-          {% for answer in pending_answers %}
-          <li>
-            <a href="{% url 'grade_answer' answer.id %}"
-               class="flex items-center justify-between px-6 py-4
-                      hover:bg-blue-50 transition group">
+  <div class="flex flex-col items-center justify-center py-24
+              bg-white rounded-2xl border border-gray-100 shadow-sm">
 
-              <!-- Left: Student Info -->
-              <div class="flex items-center gap-4">
-                <div class="w-10 h-10 rounded-full bg-blue-100
-                            text-blue-700 font-bold flex items-center
-                            justify-center text-sm flex-shrink-0">
-                  {{ answer.result.student.full_name|first }}
-                </div>
-                <div>
-                  <p class="font-semibold text-gray-800 group-hover:text-blue-700">
-                    {{ answer.result.student.full_name }}
-                  </p>
-                  <p class="text-sm text-gray-500">
-                    Roll: {{ answer.result.student.roll_number }} ·
-                    Grade {{ answer.result.student.grade }}
-                  </p>
-                </div>
-              </div>
+    <!-- Illustration -->
+    <div class="w-20 h-20 bg-emerald-50 rounded-full flex items-center
+                justify-center mb-5">
+      <svg class="w-10 h-10 text-emerald-500" fill="none"
+           viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+      </svg>
+    </div>
 
-              <!-- Middle: Exam & Question -->
-              <div class="hidden md:block text-center">
-                <p class="font-medium text-gray-700">
-                  {{ answer.result.exam.title }}
-                </p>
-                <p class="text-sm text-gray-400 truncate max-w-xs">
-                  {{ answer.question.text|truncatechars:50 }}
-                </p>
-              </div>
+    <h2 class="text-xl font-bold text-slate-900 mb-1">
+      You're all caught up!
+    </h2>
+    <p class="text-gray-500 text-sm text-center max-w-sm">
+      No essays are waiting for review right now.
+      Check back after the next exam session.
+    </p>
 
-              <!-- Right: Marks + Arrow -->
-              <div class="flex items-center gap-4">
-                <div class="text-right">
-                  <p class="text-sm font-bold text-gray-700">
-                    out of {{ answer.question.max_marks }}
-                  </p>
-                  <p class="text-xs text-yellow-600 font-medium">
-                    ⏳ Pending
-                  </p>
-                </div>
-                <span class="text-gray-300 group-hover:text-blue-500
-                             text-xl transition">→</span>
-              </div>
+    <a href="{% url 'teacher_dashboard' %}"
+       class="mt-6 inline-flex items-center gap-2 px-4 py-2.5
+              bg-white border border-gray-200 rounded-xl text-sm
+              font-medium text-gray-700 hover:bg-gray-50
+              hover:border-gray-300 shadow-sm transition duration-150">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+           stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round"
+              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
+      </svg>
+      Back to Dashboard
+    </a>
+  </div>
 
-            </a>
-          </li>
-          {% endfor %}
-        </ul>
+
+  <!-- ── GRADING TABLE ───────────────────────────────────────── -->
+  {% else %}
+
+  <div class="bg-white rounded-2xl border border-gray-100 shadow-sm
+              overflow-hidden">
+
+    <!-- Table Header -->
+    <div class="px-6 py-4 border-b border-gray-50 bg-gray-50/50
+                flex items-center justify-between">
+      <p class="text-xs font-semibold text-gray-400 uppercase
+                tracking-widest">
+        {{ total_pending }} essay{{ total_pending|pluralize }}
+        pending review
+      </p>
+      <p class="text-xs text-gray-400 hidden sm:block">
+        Click any row to begin grading
+      </p>
+    </div>
+
+    <!-- Column Headers -->
+    <div class="grid grid-cols-12 px-6 py-3 border-b border-gray-100
+                bg-gray-50/30">
+      <div class="col-span-4 text-xs font-semibold text-gray-400
+                  uppercase tracking-wider">
+        Student
       </div>
+      <div class="col-span-3 text-xs font-semibold text-gray-400
+                  uppercase tracking-wider hidden md:block">
+        Exam
+      </div>
+      <div class="col-span-3 text-xs font-semibold text-gray-400
+                  uppercase tracking-wider hidden lg:block">
+        Submitted
+      </div>
+      <div class="col-span-2 text-xs font-semibold text-gray-400
+                  uppercase tracking-wider text-right">
+        Action
+      </div>
+    </div>
 
-    {% else %}
+    <!-- Table Rows -->
+    <ul class="divide-y divide-gray-50">
+      {% for answer in pending_answers %}
+      <li>
+        <a href="{% url 'grade_answer' answer.id %}"
+           class="grid grid-cols-12 items-center px-6 py-4
+                  hover:bg-indigo-50/40 transition duration-150
+                  cursor-pointer group">
 
-      <!-- Empty State -->
-      <div class="bg-white rounded-2xl shadow p-16 text-center">
-        <div class="text-6xl mb-4">🎉</div>
-        <h2 class="text-2xl font-bold text-gray-700 mb-2">
-          All caught up!
-        </h2>
-        <p class="text-gray-400 mb-6">
-          There are no essays waiting for review right now.
-        </p>
-        <a href="{% url 'teacher_dashboard' %}"
-           class="bg-blue-600 text-white px-6 py-3 rounded-xl
-                  font-semibold hover:bg-blue-500 transition">
-          ← Back to Dashboard
+          <!-- Student Info -->
+          <div class="col-span-4 flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-indigo-100
+                        text-indigo-700 font-bold text-sm
+                        flex items-center justify-center flex-shrink-0
+                        group-hover:bg-indigo-200 transition duration-150">
+              {{ answer.result.student.full_name|first|upper }}
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-slate-800
+                         group-hover:text-indigo-700 transition duration-150">
+                {{ answer.result.student.full_name }}
+              </p>
+              <p class="text-xs text-gray-400 mt-0.5">
+                Roll {{ answer.result.student.roll_number }} ·
+                Grade {{ answer.result.student.grade }}
+              </p>
+            </div>
+          </div>
+
+          <!-- Exam Title -->
+          <div class="col-span-3 hidden md:block">
+            <p class="text-sm font-medium text-slate-700">
+              {{ answer.result.exam.title }}
+            </p>
+            <p class="text-xs text-gray-400 mt-0.5">
+              {{ answer.question.text|truncatechars:40 }}
+            </p>
+          </div>
+
+          <!-- Submitted At -->
+          <div class="col-span-3 hidden lg:block">
+            <p class="text-sm text-gray-600">
+              {{ answer.result.submitted_at|date:"d M Y" }}
+            </p>
+            <p class="text-xs text-gray-400 mt-0.5">
+              {{ answer.result.submitted_at|date:"h:i A" }}
+            </p>
+          </div>
+
+          <!-- Action -->
+          <div class="col-span-2 flex justify-end">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5
+                         rounded-lg text-xs font-semibold
+                         bg-brand-50 text-brand-600 border border-brand-100
+                         group-hover:bg-brand-600 group-hover:text-white
+                         group-hover:border-brand-600
+                         transition duration-150">
+              Grade Essay
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
+                   stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+              </svg>
+            </span>
+          </div>
+
         </a>
-      </div>
+      </li>
+      {% endfor %}
+    </ul>
 
-    {% endif %}
+    <!-- Table Footer -->
+    <div class="px-6 py-3 bg-gray-50/30 border-t border-gray-100">
+      <p class="text-xs text-gray-400">
+        Showing {{ total_pending }}
+        pending essay{{ total_pending|pluralize }}.
+        Graded essays are automatically removed from this list.
+      </p>
+    </div>
 
   </div>
+  {% endif %}
+
+</main>
+
 </body>
 </html>
