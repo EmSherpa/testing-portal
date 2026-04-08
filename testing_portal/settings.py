@@ -120,4 +120,4 @@ STATIC_URL  = '/static/'
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 # ── Security settings for production ─────────────────────────
-CSRF_TRUSTED_ORIGINS = ['https://iwschool.pythonanywhere.com']
+CSRF_TRUSTED_ORIGINS = ['https://iwschool.pythonanywhere.com']  
